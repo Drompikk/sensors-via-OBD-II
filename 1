@@ -1,0 +1,33 @@
+import obd
+
+# Подключение к OBD-II адаптеру
+# Если адаптер подключен по Bluetooth/USB, порт обычно определяется автоматически
+connection = obd.OBD()  # Автоматическое подключение
+
+# Проверка подключения
+if not connection.is_connected():
+    print("Не удалось подключиться к OBD-II адаптеру.")
+    exit()
+
+# Список команд для запроса данных с датчиков
+commands = [
+    obd.commands.SPEED,        # Скорость
+    obd.commands.RPM,          # Обороты двигателя
+    obd.commands.COOLANT_TEMP, # Температура охлаждающей жидкости
+    obd.commands.INTAKE_TEMP,  # Температура на впуске
+    obd.commands.MAF,          # Расход воздуха (MAF)
+    obd.commands.THROTTLE_POS, # Положение дроссельной заслонки
+    obd.commands.FUEL_LEVEL,   # Уровень топлива
+]
+
+print("Чтение данных с датчиков автомобиля...\n")
+
+for cmd in commands:
+    response = connection.query(cmd)
+    if response.value is not None:
+        print(f"{cmd.name}: {response.value}")
+    else:
+        print(f"{cmd.name}: Нет данных")
+
+# Завершение соединения
+connection.close()
